@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AdPay Hub — Easypaisa, JazzCash & Daily Ads</title>
+<style>
+  :root {
+    --bg: #060913;
+    --card: #0f1626;
+    --card2: #090e1a;
+    --line: #1e293b;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --cyan: #22d3ee;
+    --green: #10b981;
+    --amber: #f59e0b;
+    --red: #ef4444;
+  }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, Arial, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding: 12px; padding-bottom: 42px; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 15px; padding: 14px; margin-bottom: 12px;
+  }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+
+  .pill {
+    padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
+    background: rgba(34, 211, 238, 0.14); color: #67e8f9; border: 1px solid rgba(34, 211, 238, 0.35);
+  }
+  .pay-box {
+    background: #081224; border: 1px solid rgba(16, 185, 129, 0.45);
+    border-radius: 12px; padding: 11px; margin-top: 8px; font-size: 12px; line-height: 1.5;
+  }
+  label { display: block; font-size: 11px; color: var(--muted); margin: 8px 0 4px; font-weight: 700; }
+  input, select {
+    width: 100%; background: var(--card2); color: var(--text);
+    border: 1px solid #273549; border-radius: 10px; padding: 9px 10px; font-size: 13px;
+  }
+  button {
+    border: none; border-radius: 10px; padding: 10px; font-size: 13px;
+    font-weight: 800; color: #fff; cursor: pointer; width: 100%;
+  }
+  button:active { transform: scale(0.98); }
+
+  .btn-main { background: linear-gradient(135deg, #06b6d4, #2563eb); }
+  .btn-green { background: linear-gradient(135deg, #10b981, #059669); }
+  .btn-amber { background: linear-gradient(135deg, #f59e0b, #d97706); color: #090d16; }
+  .btn-sub { background: #1e293b; border: 1px solid #334155; color: #e2e8f0; }
+
+  .kpi {
+    background: var(--card2); border: 1px solid #1e293b;
+    border-radius: 11px; padding: 10px 8px; text-align: center;
+  }
+  .kpi .v { font-size: 16px; font-weight: 900; }
+  .kpi .k { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+  .ad-stage {
+    background: #050811; border: 1px dashed #334155; border-radius: 12px;
+    padding: 14px; text-align: center; margin-top: 10px;
+  }
+  .req-item {
+    background: var(--card2); border: 1px solid #243247; border-radius: 10px;
+    padding: 10px; margin-top: 8px; font-size: 12px;
+  }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="row">
+    <div>
+      <div style="font-size:17px; font-weight:900;">AdPay Hub <span style="color:#10b981; font-size:11px;">EASYPAISA • JAZZCASH</span></div>
+      <div id="userLine" style="font-size:11px; color:#94a3b8;">Sign Up / Login karke deposit aur daily ads shuru karein</div>
+    </div>
+    <button id="logoutBtn" class="btn-sub" style="width:auto; padding:6px 11px; font-size:11px; display:none;" onclick="logoutUser()">Logout</button>
+  </div>
+</div>
+
+<!-- SIGN UP + DEPOSIT PANEL -->
+<div id="authCard" class="card">
+  <div style="font-size:14px; font-weight:800; color:#22d3ee;">1. Sign Up & Deposit Account</div>
+
+  <div class="pay-box">
+    <div style="font-weight:800; color:#6ee7b7; margin-bottom:4px;">Deposit Receiving Channels</div>
+    <div>• <strong>Easypaisa:</strong> <span class="mono">03258081113</span> (Muhammad Talha)</div>
+    <div>• <strong>JazzCash:</strong> <span class="mono" id="jcDisplay">03258081113</span> (Update in Admin if different)</div>
+    <div>• <strong>Bank / Wallet:</strong> <span class="mono" id="bankDisplay">Easypaisa / Mobile Wallet</span></div>
+  </div>
+
+  <div class="g2">
+    <div>
+      <label>Full Name</label>
+      <input type="text" id="aName" placeholder="User ka naam" />
+    </div>
+    <div>
+      <label>Mobile / Wallet No.</label>
+      <input type="text" id="aPhone" class="mono" placeholder="03XXXXXXXXX" />
+    </div>
+  </div>
+
+  <div class="g2">
+    <div>
+      <label>Deposit Method</label>
+      <select id="aMethod">
+        <option value="Easypaisa">Easypaisa</option>
+        <option value="JazzCash">JazzCash</option>
+        <option value="Bank / Wallet">Bank / Wallet</option>
+      </select>
+    </div>
+    <div>
+      <label>Select Plan (Deposit)</label>
+      <select id="aPlan">
+        <option value="500:5:25">Rs 500 — 5 Ads/Day (Rs 25/Ad)</option>
+        <option value="1500:5:80">Rs 1,500 — 5 Ads/Day (Rs 80/Ad)</option>
+        <option value="3000:6:180">Rs 3,000 — 6 Ads/Day (Rs 180/Ad)</option>
+      </select>
+    </div>
+  </div>
+
+  <label>Deposit Transaction ID (TxID / TID)</label>
+  <input type="text" id="aTx" class="mono" placeholder="e.g. TID-123456789" />
+
+  <div style="margin-top:11px;">
+    <button class="btn-main" onclick="signUpUser()">Sign Up & Submit Deposit</button>
+  </div>
+</div>
+
+<!-- USER DASHBOARD -->
+<div id="dashCard" style="display:none;">
+  <div class="card">
+    <div class="row">
+      <span id="statusBadge" class="pill">CHECKING STATUS</span>
+      <span class="mono" style="font-size:11px; color:#94a3b8;">Ads Today: <strong id="adsDone">0</strong>/<strong id="adsLimit">5</strong></span>
+    </div>
+
+    <div class="g3" style="margin-top:10px;">
+      <div class="kpi"><div id="balVal" class="v" style="color:#34d399;">Rs 0</div><div class="k">BALANCE</div></div>
+      <div class="kpi"><div id="depVal" class="v" style="color:#22d3ee;">Rs 0</div><div class="k">DEPOSIT</div></div>
+      <div class="kpi"><div id="earnVal" class="v" style="color:#fbbf24;">Rs 0</div><div class="k">AD EARNED</div></div>
+    </div>
+
+    <div class="ad-stage">
+      <div style="font-size:12px; font-weight:800; color:#fde68a;">Daily Ad Task (Deposit Active Required)</div>
+      <div id="adTimerTxt" class="mono" style="font-size:13px; color:#cbd5e1; margin:6px 0;">Ad watch karke daily reward claim karein</div>
+      <button id="watchAdBtn" class="btn-green" onclick="startAdTask()">Watch Ad & Earn</button>
+    </div>
+  </div>
+
+  <!-- WITHDRAW REQUEST -->
+  <div class="card">
+    <div style="font-size:14px; font-weight:800; color:#fbbf24;">Withdraw Request (Easypaisa / JazzCash / Bank)</div>
+    <div class="g2">
+      <div>
+        <label>Withdraw Channel</label>
+        <select id="wMethod">
+          <option value="Easypaisa">Easypaisa</option>
+          <option value="JazzCash">JazzCash</option>
+          <option value="Bank / Wallet">Bank / Wallet</option>
+        </select>
+      </div>
+      <div>
+        <label>Account / Mobile Number</label>
+        <input type="text" id="wAcc" class="mono" placeholder="03XXXXXXXXX" />
+      </div>
+    </div>
+    <label>Withdraw Amount (Rs)</label>
+    <input type="number" id="wAmt" class="mono" placeholder="e.g. 250" />
+    <div style="margin-top:10px;">
+      <button class="btn-amber" onclick="submitWithdraw()">Submit Withdraw Request</button>
+    </div>
+    <div id="userWithdraws"></div>
+  </div>
+</div>
+
+<!-- ADMIN CONTROL PANEL (DEPOSIT APPROVAL + WITHDRAW PAYOUTS + PAYMENT NUMBERS) -->
+<div class="card">
+  <div class="row">
+    <div style="font-size:13px; font-weight:800; color:#22d3ee;">Admin Panel (Deposits, Payouts & Numbers)</div>
+    <button class="btn-sub" style="width:auto; padding:5px 10px; font-size:11px;" onclick="toggleAdmin()">Show / Hide</button>
+  </div>
+
+  <div id="adminBody" style="display:none; margin-top:8px;">
+    <div class="g2">
+      <div>
+        <label>JazzCash Receiving No.</label>
+        <input type="text" id="cfgJc" class="mono" value="03258081113" oninput="savePaymentCfg()" />
+      </div>
+      <div>
+        <label>Bank / Wallet Info</label>
+        <input type="text" id="cfgBank" value="Easypaisa / Mobile Wallet" oninput="savePaymentCfg()" />
+      </div>
+    </div>
+
+    <div style="font-size:12px; font-weight:800; color:#6ee7b7; margin-top:12px;">Pending / All Deposits</div>
+    <div id="adminDeposits"></div>
+
+    <div style="font-size:12px; font-weight:800; color:#fde68a; margin-top:12px;">Withdraw Payout Queue</div>
+    <div id="adminWithdraws"></div>
+  </div>
+</div>
+
+<script>
+  const STORE_KEY = "adpay_hub_pk_v1";
+  const state = loadStore();
+
+  function loadStore() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (_) {}
+    return {
+      currentPhone: null,
+      jcNumber: "03258081113",
+      bankInfo: "Easypaisa / Mobile Wallet",
+      users: {},
+      deposits: [],
+      withdraws: []
+    };
+  }
+
+  function saveStore() {
+    localStorage.setItem(STORE_KEY, JSON.stringify(state));
+  }
+
+  function todayStr() {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  function savePaymentCfg() {
+    state.jcNumber = document.getElementById("cfgJc").value.trim() || "03258081113";
+    state.bankInfo = document.getElementById("cfgBank").value.trim() || "Easypaisa / Mobile Wallet";
+    saveStore();
+    renderAll();
+  }
+
+  function signUpUser() {
+    const name = document.getElementById("aName").value.trim();
+    const phone = document.getElementById("aPhone").value.trim();
+    const method = document.getElementById("aMethod").value;
+    const planParts = document.getElementById("aPlan").value.split(":");
+    const depositAmt = Number(planParts[0]);
+    const adsLimit = Number(planParts[1]);
+    const perAd = Number(planParts[2]);
+    const tx = document.getElementById("aTx").value.trim() || "PENDING-TX";
+
+    if (!name || phone.length < 7) {
+      return alert("Apna naam aur sahi mobile/wallet number likhein.");
+    }
+
+    if (!state.users[phone]) {
+      state.users[phone] = {
+        name,
+        phone,
+        deposit: 0,
+        balance: 0,
+        earned: 0,
+        adsLimit,
+        perAd,
+        active: false,
+        day: todayStr(),
+        adsDone: 0
+      };
+    } else {
+      state.users[phone].name = name;
+      state.users[phone].adsLimit = adsLimit;
+      state.users[phone].perAd = perAd;
+    }
+
+    const depId = "DEP-" + Date.now().toString().slice(-6);
+    state.deposits.unshift({
+      id: depId,
+      phone,
+      name,
+      method,
+      amount: depositAmt,
+      adsLimit,
+      perAd,
+      tx,
+      status: "PENDING",
+      time: new Date().toLocaleString()
+    });
+
+    state.currentPhone = phone;
+    saveStore();
+    renderAll();
+    alert("Account create ho gaya! Deposit request (" + depId + ") Admin Panel mein bhej di gayi hai.");
+  }
+
+  function approveDeposit(depId) {
+    const dep = state.deposits.find(d => d.id === depId);
+    if (!dep || dep.status === "APPROVED") return;
+    dep.status = "APPROVED";
+
+    const u = state.users[dep.phone];
+    if (u) {
+      u.deposit += dep.amount;
+      u.balance += dep.amount;
+      u.adsLimit = dep.adsLimit;
+      u.perAd = dep.perAd;
+      u.active = true;
+    }
+
+    saveStore();
+    renderAll();
+  }
+
+  function logoutUser() {
+    state.currentPhone = null;
+    saveStore();
+    renderAll();
+  }
+
+  function startAdTask() {
+    const u = state.users[state.currentPhone];
+    if (!u) return;
+    if (!u.active) {
+      return alert("Pehle deposit approve hona zaroori hai (Admin Panel mein Approve Deposit karein).");
+    }
+
+    if (u.day !== todayStr()) {
+      u.day = todayStr();
+      u.adsDone = 0;
+    }
+
+    if (u.adsDone >= u.adsLimit) {
+      return alert("Aaj ke daily ads poore ho gaye hain.");
+    }
+
+    const btn = document.getElementById("watchAdBtn");
+    const txt = document.getElementById("adTimerTxt");
+    btn.disabled = true;
+    let sec = 5;
+    txt.textContent = "Ad chal raha hai... " + sec + "s";
+
+    const iv = setInterval(() => {
+      sec--;
+      if (sec > 0) {
+        txt.textContent = "Ad chal raha hai... " + sec + "s";
+      } else {
+        clearInterval(iv);
+        u.adsDone += 1;
+        u.earned += u.perAd;
+        u.balance += u.perAd;
+        saveStore();
+        btn.disabled = false;
+        txt.textContent = "Shabash! +Rs " + u.perAd + " balance mein add ho gaye.";
+        renderAll();
+      }
+    }, 1000);
+  }
+
+  function submitWithdraw() {
+    const u = state.users[state.currentPhone];
+    if (!u) return;
+
+    const method = document.getElementById("wMethod").value;
+    const acc = document.getElementById("wAcc").value.trim() || u.phone;
+    const amt = Number(document.getElementById("wAmt").value);
+
+    if (!acc || acc.length < 7) return alert("Valid account/mobile number likhein.");
+    if (!amt || amt <= 0) return alert("Valid withdraw amount likhein.");
+    if (amt > u.balance) return alert("Balance kam hai! Available: Rs " + u.balance);
+
+    u.balance -= amt;
+    state.withdraws.unshift({
+      id: "WD-" + Date.now().toString().slice(-6),
+      phone: u.phone,
+      name: u.name,
+      method,
+      acc,
+      amt,
+      status: "PENDING",
+      time: new Date().toLocaleString()
+    });
+
+    document.getElementById("wAmt").value = "";
+    saveStore();
+    renderAll();
+    alert("Withdraw request submit ho gayi!");
+  }
+
+  function markPaid(wdId) {
+    const w = state.withdraws.find(x => x.id === wdId);
+    if (!w) return;
+    w.status = "PAID";
+    saveStore();
+    renderAll();
+  }
+
+  function toggleAdmin() {
+    const el = document.getElementById("adminBody");
+    el.style.display = el.style.display === "none" ? "block" : "none";
+  }
+
+  function renderAll() {
+    document.getElementById("jcDisplay").textContent = state.jcNumber;
+    document.getElementById("bankDisplay").textContent = state.bankInfo;
+    document.getElementById("cfgJc").value = state.jcNumber;
+    document.getElementById("cfgBank").value = state.bankInfo;
+
+    const u = state.currentPhone ? state.users[state.currentPhone] : null;
+    document.getElementById("authCard").style.display = u ? "none" : "block";
+    document.getElementById("dashCard").style.display = u ? "block" : "none";
+    document.getElementById("logoutBtn").style.display = u ? "inline-block" : "none";
+
+    if (u) {
+      if (u.day !== todayStr()) {
+        u.day = todayStr();
+        u.adsDone = 0;
+        saveStore();
+      }
+      document.getElementById("userLine").textContent = u.name + " • " + u.phone;
+      document.getElementById("statusBadge").textContent = u.active ? "ACTIVE (Rs " + u.perAd + "/AD)" : "DEPOSIT PENDING";
+      document.getElementById("adsDone").textContent = u.adsDone;
+      document.getElementById("adsLimit").textContent = u.adsLimit;
+      document.getElementById("balVal").textContent = "Rs " + u.balance;
+      document.getElementById("depVal").textContent = "Rs " + u.deposit;
+      document.getElementById("earnVal").textContent = "Rs " + u.earned;
+
+      const mine = state.withdraws.filter(w => w.phone === u.phone);
+      document.getElementById("userWithdraws").innerHTML = mine.map(w => `
+        <div class="req-item">
+          <div class="row">
+            <strong class="mono">${w.id} • Rs ${w.amt}</strong>
+            <span class="mono" style="color:${w.status === "PAID" ? "#34d399" : "#fbbf24"};">${w.status}</span>
+          </div>
+          <div class="mono" style="color:#94a3b8; margin-top:3px;">${w.method}: ${w.acc} (${w.time})</div>
+        </div>
+      `).join("");
+    } else {
+      document.getElementById("userLine").textContent = "Sign Up / Login karke deposit aur daily ads shuru karein";
+    }
+
+    document.getElementById("adminDeposits").innerHTML = state.deposits.length
+      ? state.deposits.map(d => `
+          <div class="req-item">
+            <div class="row">
+              <div>
+                <strong class="mono">${d.id} — Rs ${d.amount} (${d.method})</strong>
+                <div class="mono" style="color:#cbd5e1;">${d.name} (${d.phone}) • TxID: ${d.tx}</div>
+              </div>
+              ${d.status === "PENDING"
+                ? `<button class="btn-green" style="width:auto; padding:6px 10px; font-size:11px;" onclick="approveDeposit('${d.id}')">Approve</button>`
+                : `<span class="mono" style="color:#34d399; font-weight:800;">APPROVED</span>`}
+            </div>
+          </div>
+        `).join("")
+      : `<div style="font-size:12px; color:#71717a; margin-top:6px;">Koi deposit request nahi hai.</div>`;
+
+    document.getElementById("adminWithdraws").innerHTML = state.withdraws.length
+      ? state.withdraws.map(w => `
+          <div class="req-item">
+            <div class="row">
+              <div>
+                <strong class="mono">${w.id} — Rs ${w.amt} (${w.method})</strong>
+                <div class="mono" style="color:#cbd5e1;">${w.name} • Send to: ${w.acc}</div>
+              </div>
+              ${w.status === "PENDING"
+                ? `<button class="btn-amber" style="width:auto; padding:6px 10px; font-size:11px;" onclick="markPaid('${w.id}')">Mark Paid</button>`
+                : `<span class="mono" style="color:#34d399; font-weight:800;">PAID</span>`}
+            </div>
+          </div>
+        `).join("")
+      : `<div style="font-size:12px; color:#71717a; margin-top:6px;">Koi withdraw request nahi hai.</div>`;
+  }
+
+  renderAll();
+</script>
+</body>
+</html>
